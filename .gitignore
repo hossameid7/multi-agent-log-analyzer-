@@ -1,0 +1,72 @@
+# ==============================================================================
+# .gitignore — Multi-Agent Log Analyzer
+# ==============================================================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+*.pyc
+
+# --- Virtual Environments ---
+.venv/
+venv/
+ENV/
+env/
+.env
+!.env.example
+
+# --- IDE & Editor ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Testing & Coverage ---
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+
+# --- Distribution ---
+*.tar.gz
+*.zip
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Vector Database ---
+data/chroma_db/
+
+# --- Model Cache ---
+.cache/
+models/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+*.ipynb
+
+# --- Docker ---
+.dockerignore
+
+# --- Secrets ---
+secrets/
+*.pem
+*.key

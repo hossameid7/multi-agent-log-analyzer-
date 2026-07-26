@@ -1,0 +1,129 @@
+# ==============================================================================
+# docker-compose.yml — Multi-Agent Log Analyzer
+# Launches the FastAPI server and Telegram bot services
+# ==============================================================================
+
+version: '3.9'
+
+services:
+
+  # ----------------------------------------------------------------------------
+  # FastAPI Application Server
+  # ----------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: log-analyzer-api
+    image: multi-agent-log-analyzer:latest
+    restart: unless-stopped
+
+    command: >
+      uvicorn src.api.main:app
+      --host 0.0.0.0
+      --port 8000
+      --workers 1
+      --log-level info
+
+    environment:
+      # LLM Provider
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      # Vector DB
+      VECTOR_DB_DIR: /app/data/chroma_db
+      KNOWLEDGE_BASE_DIR: /app/data/knowledge_base
+      # App
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      APP_NAME: multi-agent-log-analyzer
+      APP_VERSION: "1.0.0"
+
+    volumes:
+      # Persist ChromaDB data across container restarts
+      - chroma_data:/app/data/chroma_db
+      # Mount knowledge base for live updates (optional)
+      - ./data/knowledge_base:/app/data/knowledge_base:ro
+
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    networks:
+      - app-network
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # ----------------------------------------------------------------------------
+  # Telegram Bot Service
+  # ----------------------------------------------------------------------------
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: log-analyzer-bot
+    image: multi-agent-log-analyzer:latest
+    restart: unless-stopped
+
+    command: python -m bot.telegram_bot
+
+    environment:
+      # LLM Provider (same as API)
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      # Telegram
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      # Vector DB (shares the same volume as API)
+      VECTOR_DB_DIR: /app/data/chroma_db
+      KNOWLEDGE_BASE_DIR: /app/data/knowledge_base
+      # App
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+
+    volumes:
+      - chroma_data:/app/data/chroma_db
+      - ./data/knowledge_base:/app/data/knowledge_base:ro
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    networks:
+      - app-network
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+# ==============================================================================
+# Volumes & Networks
+# ==============================================================================
+
+volumes:
+  chroma_data:
+    driver: local
+    name: log-analyzer-chroma-data
+
+networks:
+  app-network:
+    driver: bridge
+    name: log-analyzer-network
