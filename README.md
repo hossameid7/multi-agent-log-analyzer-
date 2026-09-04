@@ -122,7 +122,7 @@ multi-agent-log-analyzer/
 - **Telegram Bot** — Accepts raw log text or `.log` / `.txt` file uploads and replies with a formatted incident report.
 - **Dual LLM Backend** — Switch between OpenAI, any OpenAI-compatible provider (Groq, Together, Azure), or local Ollama via a single environment variable.
 - **Docker Ready** — Multi-stage Dockerfile with non-root user, health checks, and a Docker Compose configuration launching both API and bot services.
-- **Test Coverage** — 27+ pytest unit and integration tests with full mocking, no live API calls required.
+- **Test Coverage** — 35 pytest unit and integration tests with full mocking, no live API calls required.
 
 ### Supported Log Types
 
@@ -149,8 +149,8 @@ multi-agent-log-analyzer/
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/multi-agent-log-analyzer.git
-cd multi-agent-log-analyzer
+git clone https://github.com/hossameid7/multi-agent-log-analyzer-.git
+cd multi-agent-log-analyzer-
 
 # Create and activate a virtual environment
 python -m venv venv
@@ -421,6 +421,12 @@ All tests use mocking and do not require live API keys or a running ChromaDB ins
 - Async parallel agent execution
 - S3 / GCS log file ingestion
 - Automated ticket creation (Jira / PagerDuty)
+
+---
+
+## Author
+
+Hossam Eid | [github.com/hossameid7](https://github.com/hossameid7) | Telegram: [@hossameid7](https://t.me/hossameid7)
 
 ---
 
