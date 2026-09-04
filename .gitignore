@@ -54,6 +54,7 @@ logs/
 
 # --- Vector Database ---
 data/chroma_db/
+data/chroma_db_test/
 
 # --- Model Cache ---
 .cache/
